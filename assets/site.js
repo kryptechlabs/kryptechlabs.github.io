@@ -11,6 +11,13 @@
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       btn.textContent = open ? 'Close' : 'Menu';
     });
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a') && nav.classList.contains('is-open')) {
+        nav.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = 'Menu';
+      }
+    });
   }
 
   // ---- Copy buttons: <button data-copy="text"> ----
@@ -43,6 +50,26 @@
     });
   });
 
+  // ---- Buyer's check: count the ticks ----
+  var checks = document.querySelectorAll('input[name="buyer-check"]');
+  var checkOut = document.getElementById('bc-out');
+  if (checks.length && checkOut) {
+    var updateChecks = function () {
+      var n = 0;
+      Array.prototype.forEach.call(checks, function (c) { if (c.checked) n++; });
+      var total = checks.length;
+      if (n === 0) {
+        checkOut.textContent = 'Anything you can’t tick is what a buyer notices first.';
+      } else if (n === total) {
+        checkOut.textContent = 'All ' + total + ' true. A free review will confirm it from a buyer’s side.';
+      } else {
+        checkOut.innerHTML = n + ' of ' + total + ' true. <a href="#contact" data-review>A free review</a> shows which to fix first.';
+      }
+    };
+    Array.prototype.forEach.call(checks, function (c) { c.addEventListener('change', updateChecks); });
+    updateChecks();
+  }
+
   // ---- Contact form ----
   // Messages are delivered to the KrypTech inbox by Web3Forms (https://web3forms.com).
   // The access key is set in build.py (FORM_ACCESS_KEY) and lands on the form as
@@ -53,6 +80,23 @@
   if (!form) return;
 
   var result = document.getElementById('form-result');
+  var modeBox = document.getElementById('cf-mode');
+  var enquiry = document.getElementById('cf-enquiry');
+  var msgBox = document.getElementById('cf-message');
+  function setReview(on) {
+    if (!modeBox || !enquiry) return;
+    modeBox.hidden = !on;
+    enquiry.value = on ? 'Free Buyer’s-Eye Review' : 'General enquiry';
+    if (msgBox) msgBox.placeholder = on ? 'Our website is www.yourcompany.com. We sell to…' : '';
+  }
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('[data-review]');
+    if (!link) return;
+    setReview(true);
+    setTimeout(function () { var f = document.getElementById('cf-first'); if (f) f.focus({ preventScroll: true }); }, 450);
+  });
+  var modeOff = document.getElementById('cf-mode-off');
+  if (modeOff) modeOff.addEventListener('click', function () { setReview(false); if (msgBox) msgBox.focus(); });
   var submit = form.querySelector('[type="submit"]');
   var inbox = form.getAttribute('data-email');
 
@@ -164,7 +208,8 @@
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           access_key: key,
-          subject: 'New enquiry from ' + name + ' (kryptechlabs website)',
+          subject: (enquiry && enquiry.value !== 'General enquiry' ? 'Free review request from ' : 'New enquiry from ') + name + ' (kryptechlabs website)',
+          enquiry: enquiry ? enquiry.value : 'General enquiry',
           from_name: 'KrypTech Labs website',
           name: name,
           first_name: data.first_name,
@@ -191,6 +236,7 @@
     }
 
     var body = [
+      'Enquiry: ' + (enquiry ? enquiry.value : 'General enquiry'),
       'Name: ' + name,
       'Email: ' + data.email,
       'Mobile: ' + (data.mobile || 'Not given'),
