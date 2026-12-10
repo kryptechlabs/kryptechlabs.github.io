@@ -641,6 +641,14 @@ mark.fill {
   color: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer;
 }
 
+/* ---------- Careers ---------- */
+
+.job { max-width: 60rem; scroll-margin-top: 5.5rem; }
+.job__cols { display: grid; gap: 1.25rem 2.5rem; }
+.job__cols > * { min-width: 0; align-content: start; }
+@media (min-width: 48em) { .job__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.job__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding-top: 0.25rem; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
